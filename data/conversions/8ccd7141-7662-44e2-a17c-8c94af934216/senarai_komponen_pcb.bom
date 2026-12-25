@@ -1,0 +1,9 @@
+﻿# BOM Dijana oleh RepoToExe Builder (RazifApps™@Nasadef®)
+# Sumber: senarai_komponen_pcb.txt
+# Tarikh: 2026-12-25T18:48:53.776Z
+Item,Reference,Part_Number,Description,Quantity,Value,Footprint,Manufacturer,Notes
+1,U1,ESP32-WROOM-32,WiFi/BLE MCU Module,1,,SMD-38,Espressif,
+2,R1,RC0603FR-0710KL,Resistor 10k 1%,4,,0603,Yageo,
+3,C1,CC0603KRX7R9BB104,Ceramic Capacitor 100nF,6,,0603,Yageo,
+4,D1,LED-BLUE-0603,Indicator LED Blue,2,,0603,Lite-On,
+5,J1,USB-C-16P,USB Type-C Receptacle,1,,SMD-16,Korean Hroparts,

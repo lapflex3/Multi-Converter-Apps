@@ -1,0 +1,15 @@
+{
+  "generator": "RepoToExe Builder",
+  "trademark": "RazifApps™@Nasadef®",
+  "buildId": "9a100ab8-299f-454b-9269-92c560c64279",
+  "projectName": "kalkulator-tkinter",
+  "projectKind": "python",
+  "entryPoint": "main.py",
+  "outputName": "KalkulatorDesktop",
+  "exeFilename": "KalkulatorDesktop.exe",
+  "bundleMode": "onedir",
+  "consoleMode": "windowed",
+  "targetOutputDir": "./dist_output",
+  "command": "pyinstaller --onedir --noconsole --noconfirm --clean --name KalkulatorDesktop --distpath ./dist_output main.py",
+  "createdAt": "2026-12-25T18:29:26.825Z"
+}

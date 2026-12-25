@@ -1,0 +1,121 @@
+[
+  {
+    "id": "f3541e3f-3761-4bb9-b6bc-859605825da2",
+    "category": "universal",
+    "inputFilename": "sample_payload.txt",
+    "inputFormat": "txt",
+    "outputFilename": "sample_payload.luac",
+    "outputFormat": "luac",
+    "outputSizeBytes": 330,
+    "status": "completed",
+    "summary": "Fail bytecode Lua 5.3 (.luac) tulen siap dijana (mengembalikan data asal apabila dimuatkan).",
+    "logs": [
+      "[INFO] Memulakan penukaran universal: sample_payload.txt -> .luac",
+      "[OK] Chunk Lua 5.3 (.luac) siap: sample_payload.luac"
+    ],
+    "previewText": "Format     : Lua 5.3 Compiled Binary Chunk (\\x1bLua v5.3)\nFail Sumber: sample_payload.txt (139 bait)\nSHA-256    : fd59c2f7db4c0e5e5211dc6cfbd756956f134dca6298033da3244dc47a37b7e1\nHeader Hex : 1B 4C 75 61 53 00 19 93 0D 0A 1A 0A 04 08 04 08\n\nCara muat dalam Lua 5.3:\n  local data = loadfile(\"sample_payload.luac\")()",
+    "metadata": {
+      "luaVersion": "5.3",
+      "sha256": "fd59c2f7db4c0e5e5211dc6cfbd756956f134dca6298033da3244dc47a37b7e1"
+    },
+    "createdAt": "2026-12-25T19:01:59.594Z"
+  },
+  {
+    "id": "e0f22e4a-7512-46da-b7a3-2bd8a7fbea9d",
+    "category": "disk",
+    "inputFilename": "sample_boot_disk.iso",
+    "inputFormat": "iso",
+    "outputFilename": "sample_boot_disk.vhdx",
+    "outputFormat": "vhdx",
+    "outputSizeBytes": 5242880,
+    "status": "completed",
+    "summary": "Fail cakera maya .vhdx tulen (MS-VHDX v1.0 Dynamic, 1/1 blok aktif, CRC32C disahkan) siap dimuat turun.",
+    "logs": [
+      "[INFO] Menganalisis imej cakera sample_boot_disk.iso (131072 bait)...",
+      "[OK] ISO9660 sah: Label=\"REPOTOEXE_DEMO_ISO\", Sektor=64 (2048 B/sektor)",
+      "[OK] VHDX v1.0 Dynamic siap: 1/1 blok 1 MB diperuntukkan (sparse).",
+      "[OK] CRC32C Header1=0x9F9CB3E0 · RegionTable=0xC66B8CAE"
+    ],
+    "previewText": "Format Output    : Microsoft VHDX v1.0 (Dynamic Virtual Disk)\nFail Asal        : sample_boot_disk.iso (.iso)\nISO9660          : Ya (Label: REPOTOEXE_DEMO_ISO)\nFooter Nero NRG  : Tiada\nSaiz Cakera Maya : 1.00 MB\nSaiz Fail VHDX   : 5.00 MB\nSaiz Blok        : 1 MB (1 aktif / 1 jumlah)\nSektor Logik/Fiz : 512 B / 4096 B\nCRC32C Header 1  : 0x9F9CB3E0\nCRC32C RegionTbl : 0xC66B8CAE",
+    "metadata": {
+      "isIso9660": true,
+      "volumeLabel": "REPOTOEXE_DEMO_ISO",
+      "isNeroFooterDetected": false,
+      "neroVersion": null,
+      "virtualDiskSizeMb": 1,
+      "allocatedBlocks": 1,
+      "header1Crc32c": "0x9F9CB3E0",
+      "regionTableCrc32c": "0xC66B8CAE"
+    },
+    "createdAt": "2026-12-25T19:01:58.727Z"
+  },
+  {
+    "id": "8ccd7141-7662-44e2-a17c-8c94af934216",
+    "category": "file",
+    "inputFilename": "senarai_komponen_pcb.txt",
+    "inputFormat": "txt",
+    "outputFilename": "senarai_komponen_pcb.bom",
+    "outputFormat": "bom",
+    "outputSizeBytes": 520,
+    "status": "completed",
+    "summary": "Fail BOM (Bill of Materials) berstruktur dijana dengan 5 item komponen.",
+    "logs": [
+      "[INFO] Mengekstrak data daripada senarai_komponen_pcb.txt (.txt)...",
+      "[OK] 6 baris data berjaya diekstrak.",
+      "[OK] Fail .bom berformat UTF-8 BOM CSV dijana: senarai_komponen_pcb.bom"
+    ],
+    "previewSvg": null,
+    "previewText": "# BOM Dijana oleh RepoToExe Builder (RazifApps™@Nasadef®)\r\n# Sumber: senarai_komponen_pcb.txt\r\n# Tarikh: 2026-12-25T18:48:53.776Z\r\nItem,Reference,Part_Number,Description,Quantity,Value,Footprint,Manufacturer,Notes\r\n1,U1,ESP32-WROOM-32,WiFi/BLE MCU Module,1,,SMD-38,Espressif,\r\n2,R1,RC0603FR-0710KL,Resistor 10k 1%,4,,0603,Yageo,\r\n3,C1,CC0603KRX7R9BB104,Ceramic Capacitor 100nF,6,,0603,Yageo,\r\n4,D1,LED-BLUE-0603,Indicator LED Blue,2,,0603,Lite-On,\r\n5,J1,USB-C-16P,USB Type-C Receptacle,1,,SMD-16,Korean Hroparts,\r\n",
+    "metadata": {
+      "extractedRows": 6
+    },
+    "createdAt": "2026-12-25T18:48:53.776Z"
+  },
+  {
+    "id": "0c81e48d-b741-4156-ba46-c38cd4963c9f",
+    "category": "image",
+    "inputFilename": "logo_pcb_sample.jpg",
+    "inputFormat": "jpg",
+    "outputFilename": "logo_pcb_sample.svg",
+    "outputFormat": "svg",
+    "outputSizeBytes": 10577,
+    "status": "completed",
+    "summary": "Imej ditukar kepada vektor SVG (160×90 px, mod mono).",
+    "logs": [
+      "[INFO] Menyahkod logo_pcb_sample.jpg (.jpg)...",
+      "[OK] Imej dinyahkod (sharp): 160x90 px",
+      "[OK] Fail .svg siap dijana: logo_pcb_sample.svg (10577 bait)"
+    ],
+    "previewSvg": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 90\" width=\"160\" height=\"90\" shape-rendering=\"crispEdges\">\n  <title>logo_pcb_sample.jpg</title>\n  <desc>Dijana oleh RepoToExe Builder · RazifApps™@Nasadef®</desc>\n  <rect width=\"160\" height=\"90\" fill=\"#FFFFFF\"/>\n  <g fill=\"#0F172A\">\n    <rect x=\"8\" y=\"8\" width=\"144\" height=\"1\"/>\n    <rect x=\"8\" y=\"9\" width=\"144\" height=\"1\"/>\n    <rect x=\"8\" y=\"10\" width=\"144\" height=\"1\"/>\n    <rect x=\"8\" y=\"11\" width=\"144\" height=\"1\"/>\n    <rect x=\"8\" y=\"12\" width=\"4\" height=\"1\"/>\n    <rect x=\"148\" y=\"12\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"13\" width=\"4\" height=\"1\"/>\n    <rect x=\"148\" y=\"13\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"14\" width=\"4\" height=\"1\"/>\n    <rect x=\"148\" y=\"14\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"15\" width=\"4\" height=\"1\"/>\n    <rect x=\"148\" y=\"15\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"16\" width=\"4\" height=\"1\"/>\n    <rect x=\"148\" y=\"16\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"17\" width=\"4\" height=\"1\"/>\n    <rect x=\"148\" y=\"17\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"18\" width=\"4\" height=\"1\"/>\n    <rect x=\"148\" y=\"18\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"19\" width=\"4\" height=\"1\"/>\n    <rect x=\"148\" y=\"19\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"20\" width=\"4\" height=\"1\"/>\n    <rect x=\"148\" y=\"20\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"21\" width=\"4\" height=\"1\"/>\n    <rect x=\"148\" y=\"21\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"22\" width=\"4\" height=\"1\"/>\n    <rect x=\"148\" y=\"22\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"23\" width=\"4\" height=\"1\"/>\n    <rect x=\"148\" y=\"23\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"24\" width=\"4\" height=\"1\"/>\n    <rect x=\"148\" y=\"24\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"25\" width=\"4\" height=\"1\"/>\n    <rect x=\"148\" y=\"25\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"26\" width=\"4\" height=\"1\"/>\n    <rect x=\"148\" y=\"26\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"27\" width=\"4\" height=\"1\"/>\n    <rect x=\"38\" y=\"27\" width=\"8\" height=\"1\"/>\n    <rect x=\"148\" y=\"27\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"28\" width=\"4\" height=\"1\"/>\n    <rect x=\"35\" y=\"28\" width=\"14\" height=\"1\"/>\n    <rect x=\"74\" y=\"28\" width=\"60\" height=\"1\"/>\n    <rect x=\"148\" y=\"28\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"29\" width=\"4\" height=\"1\"/>\n    <rect x=\"33\" y=\"29\" width=\"18\" height=\"1\"/>\n    <rect x=\"74\" y=\"29\" width=\"60\" height=\"1\"/>\n    <rect x=\"148\" y=\"29\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"30\" width=\"4\" height=\"1\"/>\n    <rect x=\"31\" y=\"30\" width=\"22\" height=\"1\"/>\n    <rect x=\"74\" y=\"30\" width=\"60\" height=\"1\"/>\n    <rect x=\"148\" y=\"30\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"31\" width=\"4\" height=\"1\"/>\n    <rect x=\"30\" y=\"31\" width=\"24\" height=\"1\"/>\n    <rect x=\"74\" y=\"31\" width=\"60\" height=\"1\"/>\n    <rect x=\"148\" y=\"31\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"32\" width=\"4\" height=\"1\"/>\n    <rect x=\"29\" y=\"32\" width=\"26\" height=\"1\"/>\n    <rect x=\"74\" y=\"32\" width=\"60\" height=\"1\"/>\n    <rect x=\"148\" y=\"32\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"33\" width=\"4\" height=\"1\"/>\n    <rect x=\"28\" y=\"33\" width=\"28\" height=\"1\"/>\n    <rect x=\"74\" y=\"33\" width=\"60\" height=\"1\"/>\n    <rect x=\"148\" y=\"33\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"34\" width=\"4\" height=\"1\"/>\n    <rect x=\"27\" y=\"34\" width=\"30\" height=\"1\"/>\n    <rect x=\"74\" y=\"34\" width=\"60\" height=\"1\"/>\n    <rect x=\"148\" y=\"34\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"35\" width=\"4\" height=\"1\"/>\n    <rect x=\"27\" y=\"35\" width=\"30\" height=\"1\"/>\n    <rect x=\"74\" y=\"35\" width=\"60\" height=\"1\"/>\n    <rect x=\"148\" y=\"35\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"36\" width=\"4\" height=\"1\"/>\n    <rect x=\"26\" y=\"36\" width=\"32\" height=\"1\"/>\n    <rect x=\"74\" y=\"36\" width=\"60\" height=\"1\"/>\n    <rect x=\"148\" y=\"36\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"37\" width=\"4\" height=\"1\"/>\n    <rect x=\"26\" y=\"37\" width=\"13\" height=\"1\"/>\n    <rect x=\"45\" y=\"37\" width=\"13\" height=\"1\"/>\n    <rect x=\"74\" y=\"37\" width=\"60\" height=\"1\"/>\n    <rect x=\"148\" y=\"37\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"38\" width=\"4\" height=\"1\"/>\n    <rect x=\"25\" y=\"38\" width=\"12\" height=\"1\"/>\n    <rect x=\"47\" y=\"38\" width=\"12\" height=\"1\"/>\n    <rect x=\"148\" y=\"38\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"39\" width=\"4\" height=\"1\"/>\n    <rect x=\"25\" y=\"39\" width=\"11\" height=\"1\"/>\n    <rect x=\"48\" y=\"39\" width=\"11\" height=\"1\"/>\n    <rect x=\"148\" y=\"39\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"40\" width=\"4\" height=\"1\"/>\n    <rect x=\"25\" y=\"40\" width=\"10\" height=\"1\"/>\n    <rect x=\"49\" y=\"40\" width=\"10\" height=\"1\"/>\n    <rect x=\"148\" y=\"40\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"41\" width=\"4\" height=\"1\"/>\n    <rect x=\"24\" y=\"41\" width=\"11\" height=\"1\"/>\n    <rect x=\"49\" y=\"41\" width=\"11\" height=\"1\"/>\n    <rect x=\"148\" y=\"41\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"42\" width=\"4\" height=\"1\"/>\n    <rect x=\"24\" y=\"42\" width=\"10\" height=\"1\"/>\n    <rect x=\"49\" y=\"42\" width=\"11\" height=\"1\"/>\n    <rect x=\"148\" y=\"42\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"43\" width=\"4\" height=\"1\"/>\n    <rect x=\"24\" y=\"43\" width=\"10\" height=\"1\"/>\n    <rect x=\"50\" y=\"43\" width=\"10\" height=\"1\"/>\n    <rect x=\"148\" y=\"43\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"44\" width=\"4\" height=\"1\"/>\n    <rect x=\"24\" y=\"44\" width=\"10\" height=\"1\"/>\n    <rect x=\"50\" y=\"44\" width=\"10\" height=\"1\"/>\n    <rect x=\"148\" y=\"44\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"45\" width=\"4\" height=\"1\"/>\n    <rect x=\"24\" y=\"45\" width=\"10\" height=\"1\"/>\n    <rect x=\"50\" y=\"45\" width=\"10\" height=\"1\"/>\n    <rect x=\"148\" y=\"45\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"46\" width=\"4\" height=\"1\"/>\n    <rect x=\"24\" y=\"46\" width=\"10\" height=\"1\"/>\n    <rect x=\"50\" y=\"46\" width=\"10\" height=\"1\"/>\n    <rect x=\"74\" y=\"46\" width=\"42\" height=\"1\"/>\n    <rect x=\"148\" y=\"46\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"47\" width=\"4\" height=\"1\"/>\n    <rect x=\"24\" y=\"47\" width=\"10\" height=\"1\"/>\n    <rect x=\"50\" y=\"47\" width=\"10\" height=\"1\"/>\n    <rect x=\"74\" y=\"47\" width=\"42\" height=\"1\"/>\n    <rect x=\"148\" y=\"47\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"48\" width=\"4\" height=\"1\"/>\n    <rect x=\"24\" y=\"48\" width=\"11\" height=\"1\"/>\n    <rect x=\"49\" y=\"48\" width=\"11\" height=\"1\"/>\n    <rect x=\"74\" y=\"48\" width=\"42\" height=\"1\"/>\n    <rect x=\"148\" y=\"48\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"49\" width=\"4\" height=\"1\"/>\n    <rect x=\"25\" y=\"49\" width=\"10\" height=\"1\"/>\n    <rect x=\"48\" y=\"49\" width=\"11\" height=\"1\"/>\n    <rect x=\"74\" y=\"49\" width=\"42\" height=\"1\"/>\n    <rect x=\"148\" y=\"49\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"50\" width=\"4\" height=\"1\"/>\n    <rect x=\"25\" y=\"50\" width=\"11\" height=\"1\"/>\n    <rect x=\"48\" y=\"50\" width=\"11\" height=\"1\"/>\n    <rect x=\"74\" y=\"50\" width=\"42\" height=\"1\"/>\n    <rect x=\"148\" y=\"50\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"51\" width=\"4\" height=\"1\"/>\n    <rect x=\"25\" y=\"51\" width=\"12\" height=\"1\"/>\n    <rect x=\"47\" y=\"51\" width=\"12\" height=\"1\"/>\n    <rect x=\"74\" y=\"51\" width=\"42\" height=\"1\"/>\n    <rect x=\"148\" y=\"51\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"52\" width=\"4\" height=\"1\"/>\n    <rect x=\"26\" y=\"52\" width=\"14\" height=\"1\"/>\n    <rect x=\"44\" y=\"52\" width=\"14\" height=\"1\"/>\n    <rect x=\"74\" y=\"52\" width=\"42\" height=\"1\"/>\n    <rect x=\"148\" y=\"52\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"53\" width=\"4\" height=\"1\"/>\n    <rect x=\"26\" y=\"53\" width=\"32\" height=\"1\"/>\n    <rect x=\"74\" y=\"53\" width=\"42\" height=\"1\"/>\n    <rect x=\"148\" y=\"53\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"54\" width=\"4\" height=\"1\"/>\n    <rect x=\"27\" y=\"54\" width=\"30\" height=\"1\"/>\n    <rect x=\"74\" y=\"54\" width=\"42\" height=\"1\"/>\n    <rect x=\"148\" y=\"54\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"55\" width=\"4\" height=\"1\"/>\n    <rect x=\"27\" y=\"55\" width=\"30\" height=\"1\"/>\n    <rect x=\"74\" y=\"55\" width=\"42\" height=\"1\"/>\n    <rect x=\"148\" y=\"55\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"56\" width=\"4\" height=\"1\"/>\n    <rect x=\"28\" y=\"56\" width=\"28\" height=\"1\"/>\n    <rect x=\"148\" y=\"56\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"57\" width=\"4\" height=\"1\"/>\n    <rect x=\"29\" y=\"57\" width=\"26\" height=\"1\"/>\n    <rect x=\"148\" y=\"57\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"58\" width=\"4\" height=\"1\"/>\n    <rect x=\"30\" y=\"58\" width=\"24\" height=\"1\"/>\n    <rect x=\"148\" y=\"58\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"59\" width=\"4\" height=\"1\"/>\n    <rect x=\"31\" y=\"59\" width=\"22\" height=\"1\"/>\n    <rect x=\"148\" y=\"59\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"60\" width=\"4\" height=\"1\"/>\n    <rect x=\"33\" y=\"60\" width=\"18\" height=\"1\"/>\n    <rect x=\"148\" y=\"60\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"61\" width=\"4\" height=\"1\"/>\n    <rect x=\"35\" y=\"61\" width=\"14\" height=\"1\"/>\n    <rect x=\"148\" y=\"61\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"62\" width=\"4\" height=\"1\"/>\n    <rect x=\"38\" y=\"62\" width=\"8\" height=\"1\"/>\n    <rect x=\"148\" y=\"62\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"63\" width=\"4\" height=\"1\"/>\n    <rect x=\"148\" y=\"63\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"64\" width=\"4\" height=\"1\"/>\n    <rect x=\"74\" y=\"64\" width=\"60\" height=\"1\"/>\n    <rect x=\"148\" y=\"64\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"65\" width=\"4\" height=\"1\"/>\n    <rect x=\"74\" y=\"65\" width=\"60\" height=\"1\"/>\n    <rect x=\"148\" y=\"65\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"66\" width=\"4\" height=\"1\"/>\n    <rect x=\"74\" y=\"66\" width=\"60\" height=\"1\"/>\n    <rect x=\"148\" y=\"66\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"67\" width=\"4\" height=\"1\"/>\n    <rect x=\"74\" y=\"67\" width=\"60\" height=\"1\"/>\n    <rect x=\"148\" y=\"67\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"68\" width=\"4\" height=\"1\"/>\n    <rect x=\"148\" y=\"68\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"69\" width=\"4\" height=\"1\"/>\n    <rect x=\"148\" y=\"69\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"70\" width=\"4\" height=\"1\"/>\n    <rect x=\"148\" y=\"70\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"71\" width=\"4\" height=\"1\"/>\n    <rect x=\"148\" y=\"71\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"72\" width=\"4\" height=\"1\"/>\n    <rect x=\"148\" y=\"72\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"73\" width=\"4\" height=\"1\"/>\n    <rect x=\"148\" y=\"73\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"74\" width=\"4\" height=\"1\"/>\n    <rect x=\"148\" y=\"74\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"75\" width=\"4\" height=\"1\"/>\n    <rect x=\"148\" y=\"75\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"76\" width=\"4\" height=\"1\"/>\n    <rect x=\"148\" y=\"76\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"77\" width=\"4\" height=\"1\"/>\n    <rect x=\"148\" y=\"77\" width=\"4\" height=\"1\"/>\n    <rect x=\"8\" y=\"78\" width=\"144\" height=\"1\"/>\n    <rect x=\"8\" y=\"79\" width=\"144\" height=\"1\"/>\n    <rect x=\"8\" y=\"80\" width=\"144\" height=\"1\"/>\n    <rect x=\"8\" y=\"81\" width=\"144\" height=\"1\"/>\n  </g>\n</svg>",
+    "previewText": null,
+    "metadata": {
+      "widthPx": 160,
+      "heightPx": 90,
+      "decoder": "sharp",
+      "threshold": 140
+    },
+    "createdAt": "2026-12-25T18:48:30.277Z"
+  },
+  {
+    "id": "d1b6d3ee-4503-4522-b215-fb4c64ded288",
+    "category": "app",
+    "inputFilename": "sample_app.zip",
+    "inputFormat": "zip",
+    "outputFilename": "sample-app_1.0.0_all.deb",
+    "outputFormat": "deb",
+    "outputSizeBytes": 1028,
+    "status": "completed",
+    "summary": "Pakej Debian .deb sebenar berjaya dibina dengan dpkg-deb.",
+    "logs": [
+      "[INFO] Memulakan penukaran aplikasi: sample_app.zip -> .deb",
+      "[OK] 3 fail berjaya diekstrak daripada arkib ZIP.",
+      "[OK] Pakej Debian siap: sample-app_1.0.0_all.deb"
+    ],
+    "metadata": {
+      "sourceFiles": 3,
+      "detectedProjectKind": "python",
+      "recommendedEntryPoint": "main.py"
+    },
+    "createdAt": "2026-12-25T18:48:09.380Z"
+  }
+]

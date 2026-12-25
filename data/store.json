@@ -1,0 +1,91 @@
+{
+  "settings": {
+    "defaultOutputDir": "./dist_output",
+    "defaultBundleMode": "onefile",
+    "defaultConsoleMode": "windowed",
+    "maxUploadSizeMb": 80,
+    "autoCleanupHours": 24,
+    "allowNodePkgFallback": true
+  },
+  "builds": [
+    {
+      "id": "9a100ab8-299f-454b-9269-92c560c64279",
+      "projectName": "kalkulator-tkinter",
+      "sourceType": "sample",
+      "sourceLabel": "Contoh Projek Python (Kalkulator Tkinter)",
+      "projectKind": "python",
+      "entryPoint": "main.py",
+      "outputName": "KalkulatorDesktop",
+      "exeFilename": "KalkulatorDesktop.exe",
+      "bundleMode": "onedir",
+      "consoleMode": "windowed",
+      "outputDir": "./dist_output",
+      "status": "artifact_ready",
+      "command": "pyinstaller --onedir --noconsole --noconfirm --clean --name KalkulatorDesktop --distpath ./dist_output main.py",
+      "logs": [
+        "[18:29:26] [INFO] Memulakan RepoToExe Builder untuk KalkulatorDesktop.exe...",
+        "[18:29:26] [INFO] Sumber projek: Contoh Projek Python (Kalkulator Tkinter)",
+        "[18:29:26] [INFO] Jenis projek dikesan: PYTHON",
+        "[18:29:26] [INFO] Entry point: main.py",
+        "[18:29:26] [INFO] Mod: One-Folder (--onedir) · Windowed (--noconsole)",
+        "[18:29:26] [OK] Fail spesifikasi PyInstaller dijana: KalkulatorDesktop.spec",
+        "[18:29:26] [OK] Skrip pembinaan automatik dijana: build_exe.bat & build_exe.sh",
+        "[18:29:26] [INFO] Persekitaran pelayan: linux (x64) · Python: Python 3.11.2 · PyInstaller: belum dipasang",
+        "[18:29:26] [WARN] PyInstaller belum dipasang pada hos pelayan ini, jadi fail binari .exe tidak boleh dikompil terus di sini.",
+        "[18:29:26] [INFO] Sila pasang PyInstaller menggunakan: pip install pyinstaller — atau muat turun pakej binaan (.spec + build_exe.bat + kod sumber) di bawah dan jalankan di Windows/PC tempatan anda.",
+        "[18:29:26] [INFO] Arahan sebenar: pyinstaller --onedir --noconsole --noconfirm --clean --name KalkulatorDesktop --distpath ./dist_output main.py",
+        "[18:29:26] [OK] Pakej binaan lengkap siap dimuat turun: KalkulatorDesktop_build_bundle.zip"
+      ],
+      "artifacts": [
+        {
+          "name": "KalkulatorDesktop.spec",
+          "sizeBytes": 689,
+          "kind": "spec"
+        },
+        {
+          "name": "KalkulatorDesktop_build_bundle.zip",
+          "sizeBytes": 2839,
+          "kind": "archive"
+        },
+        {
+          "name": "build_exe.bat",
+          "sizeBytes": 870,
+          "kind": "script"
+        },
+        {
+          "name": "build_exe.sh",
+          "sizeBytes": 791,
+          "kind": "script"
+        },
+        {
+          "name": "build_manifest.json",
+          "sizeBytes": 567,
+          "kind": "manifest"
+        }
+      ],
+      "startedAt": "2026-12-25T18:29:26.825Z",
+      "finishedAt": "2026-12-25T18:29:26.840Z",
+      "durationMs": 13,
+      "exitCode": 0,
+      "errorMessage": null,
+      "iconFilename": null
+    }
+  ],
+  "auditLogs": [
+    {
+      "id": "a60a3cdb-a7ea-4315-aa25-93d0d59eb394",
+      "timestamp": "2026-12-25T18:29:26.825Z",
+      "actor": "pengguna",
+      "action": "MULA_BINA",
+      "details": "Membina KalkulatorDesktop.exe (python · main.py)"
+    },
+    {
+      "id": "cd743f6f-0267-405a-8249-4b97554f8ca9",
+      "timestamp": "2026-12-25T18:28:59.775Z",
+      "actor": "sistem",
+      "action": "INISIALISASI",
+      "details": "RepoToExe Builder sedia digunakan."
+    }
+  ],
+  "adminCredential": null
+}

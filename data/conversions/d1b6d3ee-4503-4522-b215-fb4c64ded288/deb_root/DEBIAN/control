@@ -1,0 +1,7 @@
+Package: sample-app
+Version: 1.0.0
+Section: utils
+Priority: optional
+Architecture: all
+Maintainer: RazifApps <noreply@nasadef.local>
+Description: sample_app (dijana oleh RepoToExe Builder)

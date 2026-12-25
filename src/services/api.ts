@@ -1,0 +1,323 @@
+import type {
+  AdminAuthState,
+  AdminDashboardData,
+  AnalyzedProject,
+  AppSettings,
+  BuildConfig,
+  BuildRecord,
+  EnvironmentInfo,
+} from '../types/builder';
+import type {
+  AppTargetFormat,
+  ConversionRecord,
+  FileTargetFormat,
+  ImageTargetFormat,
+  UniversalTargetFormat,
+} from '../types/converter';
+
+async function readJsonOrThrow<T>(res: Response): Promise<T> {
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const message =
+      data && typeof data === 'object' && 'error' in data && typeof data.error === 'string'
+        ? data.error
+        : `Permintaan gagal (${res.status}).`;
+    throw new Error(message);
+  }
+  return data as T;
+}
+
+export async function fetchEnvironment(): Promise<EnvironmentInfo> {
+  const res = await fetch('/api/env');
+  const data = await readJsonOrThrow<EnvironmentInfo>(res);
+  return {
+    ...data,
+    isElectronDesktop: Boolean(window.repoToExeDesktop?.isElectron),
+  };
+}
+
+export async function fetchPublicSettings(): Promise<Partial<AppSettings>> {
+  const res = await fetch('/api/settings/public');
+  return readJsonOrThrow<Partial<AppSettings>>(res);
+}
+
+export async function analyzeGithubRepo(url: string): Promise<AnalyzedProject> {
+  const res = await fetch('/api/projects/analyze-github', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url }),
+  });
+  return readJsonOrThrow<AnalyzedProject>(res);
+}
+
+export async function analyzeZipFile(file: File): Promise<AnalyzedProject> {
+  const form = new FormData();
+  form.append('file', file);
+  const res = await fetch('/api/projects/analyze-zip', {
+    method: 'POST',
+    body: form,
+  });
+  return readJsonOrThrow<AnalyzedProject>(res);
+}
+
+export async function analyzeLocalFolderFiles(files: FileList | File[]): Promise<AnalyzedProject> {
+  const list = Array.from(files);
+  const form = new FormData();
+  let folderName = 'Folder Tempatan';
+  for (const file of list) {
+    const rel = (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name;
+    if (folderName === 'Folder Tempatan' && rel.includes('/')) {
+      folderName = rel.split('/')[0];
+    }
+    form.append('files', file);
+    form.append('relativePaths', rel);
+  }
+  form.append('folderName', folderName);
+
+  const res = await fetch('/api/projects/analyze-folder', {
+    method: 'POST',
+    body: form,
+  });
+  return readJsonOrThrow<AnalyzedProject>(res);
+}
+
+export async function loadSampleProject(kind: 'python' | 'nodejs'): Promise<AnalyzedProject> {
+  const res = await fetch('/api/projects/sample', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ kind }),
+  });
+  return readJsonOrThrow<AnalyzedProject>(res);
+}
+
+export async function uploadIconFile(file: File): Promise<{
+  iconFilename: string;
+  iconStoredPath: string;
+  sizeBytes: number;
+}> {
+  const form = new FormData();
+  form.append('icon', file);
+  const res = await fetch('/api/icons/upload', {
+    method: 'POST',
+    body: form,
+  });
+  return readJsonOrThrow(res);
+}
+
+export async function startBuild(config: BuildConfig): Promise<BuildRecord> {
+  const res = await fetch('/api/builds/start', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(config),
+  });
+  return readJsonOrThrow<BuildRecord>(res);
+}
+
+export async function cancelBuild(buildId: string): Promise<void> {
+  const res = await fetch(`/api/builds/${encodeURIComponent(buildId)}/cancel`, {
+    method: 'POST',
+  });
+  await readJsonOrThrow(res);
+}
+
+export async function fetchBuilds(): Promise<BuildRecord[]> {
+  const res = await fetch('/api/builds');
+  return readJsonOrThrow<BuildRecord[]>(res);
+}
+
+export async function deleteBuild(buildId: string): Promise<void> {
+  const res = await fetch(`/api/builds/${encodeURIComponent(buildId)}`, {
+    method: 'DELETE',
+  });
+  await readJsonOrThrow(res);
+}
+
+export async function fetchElectronFiles(): Promise<Record<string, string>> {
+  const res = await fetch('/api/electron/files');
+  return readJsonOrThrow<Record<string, string>>(res);
+}
+
+// --- Admin API (Bearer token strictly in React memory) ---
+function authHeaders(token: string | null): HeadersInit {
+  const headers: Record<string, string> = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
+}
+
+export async function fetchAdminStatus(token: string | null): Promise<AdminAuthState> {
+  const res = await fetch('/api/admin/status', { headers: authHeaders(token) });
+  return readJsonOrThrow<AdminAuthState>(res);
+}
+
+export async function setupInitialAdmin(
+  username: string,
+  password: string
+): Promise<{ token: string; username: string }> {
+  const res = await fetch('/api/admin/setup', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password }),
+  });
+  return readJsonOrThrow(res);
+}
+
+export async function loginAdmin(
+  username: string,
+  password: string
+): Promise<{ token: string; username: string }> {
+  const res = await fetch('/api/admin/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password }),
+  });
+  return readJsonOrThrow(res);
+}
+
+export async function logoutAdmin(token: string | null): Promise<void> {
+  await fetch('/api/admin/logout', {
+    method: 'POST',
+    headers: authHeaders(token),
+  });
+}
+
+export async function fetchAdminDashboard(token: string): Promise<AdminDashboardData> {
+  const res = await fetch('/api/admin/dashboard', { headers: authHeaders(token) });
+  return readJsonOrThrow<AdminDashboardData>(res);
+}
+
+export async function updateAdminSettings(
+  token: string,
+  settings: AppSettings
+): Promise<AppSettings> {
+  const res = await fetch('/api/admin/settings', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...authHeaders(token) },
+    body: JSON.stringify(settings),
+  });
+  return readJsonOrThrow<AppSettings>(res);
+}
+
+export async function refreshAdminEnvironment(token: string): Promise<EnvironmentInfo> {
+  const res = await fetch('/api/admin/env/refresh', {
+    method: 'POST',
+    headers: authHeaders(token),
+  });
+  return readJsonOrThrow<EnvironmentInfo>(res);
+}
+
+export async function cleanupAdminWorkspaces(token: string): Promise<{ removedCount: number }> {
+  const res = await fetch('/api/admin/workspaces/cleanup', {
+    method: 'POST',
+    headers: authHeaders(token),
+  });
+  return readJsonOrThrow<{ removedCount: number }>(res);
+}
+
+export async function clearAllAdminBuilds(token: string): Promise<{ cleared: number }> {
+  const res = await fetch('/api/admin/builds', {
+    method: 'DELETE',
+    headers: authHeaders(token),
+  });
+  return readJsonOrThrow<{ cleared: number }>(res);
+}
+
+export async function downloadAdminBackup(token: string): Promise<void> {
+  const res = await fetch('/api/admin/export', { headers: authHeaders(token) });
+  if (!res.ok) throw new Error('Gagal mengeksport sandaran JSON.');
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'repotoexe-backup.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// --- Multi App, Image & File Converters ---
+export async function fetchConversionHistory(): Promise<ConversionRecord[]> {
+  const res = await fetch('/api/converters/history');
+  return readJsonOrThrow<ConversionRecord[]>(res);
+}
+
+export async function runAppConversion(params: {
+  file?: File | null;
+  targetFormat: AppTargetFormat;
+  appName?: string;
+  useSample?: boolean;
+}): Promise<ConversionRecord> {
+  const form = new FormData();
+  form.append('targetFormat', params.targetFormat);
+  if (params.appName) form.append('appName', params.appName);
+  if (params.useSample) form.append('useSample', 'true');
+  else if (params.file) form.append('file', params.file);
+  const res = await fetch('/api/converters/app', { method: 'POST', body: form });
+  return readJsonOrThrow<ConversionRecord>(res);
+}
+
+export async function runImageConversion(params: {
+  file?: File | null;
+  targetFormat: ImageTargetFormat;
+  threshold: number;
+  invert: boolean;
+  colorMode: 'mono' | 'color';
+  maxWidthMm: number;
+  useSample?: boolean;
+}): Promise<ConversionRecord> {
+  const form = new FormData();
+  form.append('targetFormat', params.targetFormat);
+  form.append('threshold', String(params.threshold));
+  form.append('invert', String(params.invert));
+  form.append('colorMode', params.colorMode);
+  form.append('maxWidthMm', String(params.maxWidthMm));
+  if (params.useSample) form.append('useSample', 'true');
+  else if (params.file) form.append('file', params.file);
+  const res = await fetch('/api/converters/image', { method: 'POST', body: form });
+  return readJsonOrThrow<ConversionRecord>(res);
+}
+
+export async function runFileConversion(params: {
+  file?: File | null;
+  targetFormat: FileTargetFormat;
+  useSample?: boolean;
+}): Promise<ConversionRecord> {
+  const form = new FormData();
+  form.append('targetFormat', params.targetFormat);
+  if (params.useSample) form.append('useSample', 'true');
+  else if (params.file) form.append('file', params.file);
+  const res = await fetch('/api/converters/file', { method: 'POST', body: form });
+  return readJsonOrThrow<ConversionRecord>(res);
+}
+
+export async function runDiskConversion(params: {
+  file?: File | null;
+  useSample?: boolean;
+}): Promise<ConversionRecord> {
+  const form = new FormData();
+  if (params.useSample) form.append('useSample', 'true');
+  else if (params.file) form.append('file', params.file);
+  const res = await fetch('/api/converters/disk', { method: 'POST', body: form });
+  return readJsonOrThrow<ConversionRecord>(res);
+}
+
+export async function runUniversalConversion(params: {
+  file?: File | null;
+  targetFormat: UniversalTargetFormat;
+  binMode?: 'raw' | 'container';
+  customName?: string;
+  useSample?: boolean;
+}): Promise<ConversionRecord> {
+  const form = new FormData();
+  form.append('targetFormat', params.targetFormat);
+  if (params.binMode) form.append('binMode', params.binMode);
+  if (params.customName) form.append('customName', params.customName);
+  if (params.useSample) form.append('useSample', 'true');
+  else if (params.file) form.append('file', params.file);
+  const res = await fetch('/api/converters/universal', { method: 'POST', body: form });
+  return readJsonOrThrow<ConversionRecord>(res);
+}
+
+export async function deleteConversion(id: string): Promise<void> {
+  const res = await fetch(`/api/converters/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  await readJsonOrThrow(res);
+}
+

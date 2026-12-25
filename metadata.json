@@ -1,0 +1,6 @@
+{
+  "name": "RepoToExe Builder",
+  "description": "Aplikasi desktop Electron & web untuk membina fail .exe daripada repositori GitHub, fail ZIP, atau folder projek tempatan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
