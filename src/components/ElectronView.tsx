@@ -1,7 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Check, Copy, Download, Monitor } from 'lucide-react';
 import type { EnvironmentInfo } from '../types/builder';
-import { fetchElectronFiles } from '../services/api';
+import { formatBytes } from '../utils/builderLogic';
+import {
+  downloadFileWithProgress,
+  fetchElectronFiles,
+  type TransferProgress,
+} from '../services/api';
+import { ProgressBar } from './ProgressBar';
 
 interface ElectronViewProps {
   environment: EnvironmentInfo | null;
@@ -20,6 +26,13 @@ export function ElectronView({ environment }: ElectronViewProps) {
   const [activeKey, setActiveKey] = useState('AUTO_SETUP_BUILD_EXE.bat');
   const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [dlState, setDlState] = useState<{
+    active: boolean;
+    percent: number | null;
+    statusText: string;
+    detail?: string;
+    tone: 'blue' | 'emerald' | 'red';
+  } | null>(null);
 
   useEffect(() => {
     fetchElectronFiles()
@@ -29,11 +42,76 @@ export function ElectronView({ environment }: ElectronViewProps) {
 
   const currentContent = files[activeKey] || '';
 
+  const readiness = useMemo(() => {
+    if (!environment) return { ready: 0, total: 10, percent: 0 };
+    const checks = [
+      Boolean(environment.nodeVersion),
+      environment.gitAvailable,
+      environment.pythonAvailable,
+      environment.pyinstallerAvailable,
+      Boolean(environment.ffmpegAvailable),
+      Boolean(environment.dpkgDebAvailable),
+      Boolean(environment.dotnetAvailable),
+      Boolean(environment.wixAvailable),
+      Boolean(environment.qemuImgAvailable),
+      Boolean(environment.luacAvailable),
+    ];
+    const ready = checks.filter(Boolean).length;
+    return {
+      ready,
+      total: checks.length,
+      percent: Math.round((ready / checks.length) * 100),
+    };
+  }, [environment]);
+
   async function handleCopy() {
     if (!currentContent) return;
     await navigator.clipboard.writeText(currentContent);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
+  }
+
+  async function handleDownloadBat() {
+    setDlState({
+      active: true,
+      percent: 0,
+      statusText: 'Memulakan muat turun...',
+      detail: 'AUTO_SETUP_BUILD_EXE.bat',
+      tone: 'blue',
+    });
+    try {
+      const result = await downloadFileWithProgress(
+        '/api/electron/download-bat',
+        'AUTO_SETUP_BUILD_EXE.bat',
+        (p: TransferProgress) => {
+          setDlState({
+            active: true,
+            percent: p.percent,
+            statusText: 'Memuat turun skrip...',
+            detail:
+              p.total > 0
+                ? `${formatBytes(p.loaded)} / ${formatBytes(p.total)}`
+                : formatBytes(p.loaded),
+            tone: 'blue',
+          });
+        }
+      );
+      setDlState({
+        active: false,
+        percent: 100,
+        statusText: 'Muat turun selesai',
+        detail: `AUTO_SETUP_BUILD_EXE.bat (${formatBytes(result.sizeBytes)})`,
+        tone: 'emerald',
+      });
+    } catch (err) {
+      setDlState({
+        active: false,
+        percent: 100,
+        statusText: 'Gagal memuat turun',
+        detail: err instanceof Error ? err.message : 'Ralat rangkaian.',
+        tone: 'red',
+      });
+    }
   }
 
   return (
@@ -61,23 +139,26 @@ export function ElectronView({ environment }: ElectronViewProps) {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-800">
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <h3 className="text-xs font-semibold text-slate-200">
                 1-Click Auto Setup, Install &amp; Build (Windows)
               </h3>
               <p className="text-xs text-slate-400 leading-relaxed">
                 Muat turun dan dwi-klik fail <span className="font-mono text-slate-200">.bat</span>{' '}
-                di folder akar projek untuk memasang Node/PyInstaller/Electron dan membina fail{' '}
-                <span className="font-mono text-slate-200">.exe</span> secara automatik.
+                di folder akar projek untuk auto-pasang semua driver dan bahasa (VC++, Node.js, Git,
+                Python, PyInstaller, FFmpeg, .NET/WiX, QEMU, Lua, pkg, Electron), auto-fix ralat,
+                dan bina fail <span className="font-mono text-slate-200">.exe</span> bersama paparan
+                progressbar langsung.
               </p>
-              <a
-                href="/api/electron/download-bat"
-                download="AUTO_SETUP_BUILD_EXE.bat"
-                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 rounded-md hover:bg-blue-500 transition-colors mt-1"
+              <button
+                type="button"
+                disabled={dlState?.active}
+                onClick={() => void handleDownloadBat()}
+                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 rounded-md hover:bg-blue-500 transition-colors mt-1 disabled:opacity-60"
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                Muat Turun AUTO_SETUP_BUILD_EXE.bat
-              </a>
+                {dlState?.active ? 'Memuat Turun...' : 'Muat Turun AUTO_SETUP_BUILD_EXE.bat'}
+              </button>
             </div>
             <div className="space-y-1.5">
               <h3 className="text-xs font-semibold text-slate-200">
@@ -88,10 +169,27 @@ export function ElectronView({ environment }: ElectronViewProps) {
               </pre>
             </div>
           </div>
+
+          {dlState && (
+            <ProgressBar
+              label="Muat Turun Skrip Setup"
+              statusText={dlState.statusText}
+              percent={dlState.percent}
+              tone={dlState.tone}
+              detail={dlState.detail}
+            />
+          )}
         </div>
 
         <div className="bg-[#111827] border border-slate-800 rounded-lg p-6 space-y-3">
           <h2 className="text-sm font-semibold text-slate-100">Status Mod Aplikasi</h2>
+          <ProgressBar
+            compact
+            label="Kesiapan Bahasa & Driver"
+            statusText={environment ? `${readiness.ready}/${readiness.total}` : 'Menyemak'}
+            percent={environment ? readiness.percent : null}
+            tone={readiness.percent === 100 ? 'emerald' : 'blue'}
+          />
           <dl className="divide-y divide-slate-800 text-xs">
             <div className="flex items-center justify-between py-2">
               <dt className="text-slate-400">Mod Semasa</dt>
@@ -111,9 +209,42 @@ export function ElectronView({ environment }: ElectronViewProps) {
                 {environment?.nodeVersion || '-'}
               </dd>
             </div>
+            <div className="flex items-start justify-between gap-3 py-2">
+              <dt className="text-slate-400 shrink-0">Target Binaan</dt>
+              <dd className="font-mono text-slate-200 text-right leading-snug">
+                <span className="block">NSIS · Portable</span>
+                <span className="block">DMG · AppImage</span>
+              </dd>
+            </div>
             <div className="flex items-center justify-between py-2">
-              <dt className="text-slate-400">Target Binaan</dt>
-              <dd className="font-mono text-slate-200">NSIS · Portable · DMG · AppImage</dd>
+              <dt className="text-slate-400">FFmpeg / dpkg-deb</dt>
+              <dd className="font-mono text-slate-200">
+                {environment
+                  ? `${environment.ffmpegAvailable ? 'OK' : 'Tiada'} / ${
+                      environment.dpkgDebAvailable ? 'OK' : 'Tiada'
+                    }`
+                  : '-'}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between py-2">
+              <dt className="text-slate-400">.NET / WiX MSI</dt>
+              <dd className="font-mono text-slate-200">
+                {environment
+                  ? `${environment.dotnetAvailable ? 'OK' : 'Auto .bat'} / ${
+                      environment.wixAvailable ? 'OK' : 'Auto .bat'
+                    }`
+                  : '-'}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between py-2">
+              <dt className="text-slate-400">QEMU / Lua</dt>
+              <dd className="font-mono text-slate-200">
+                {environment
+                  ? `${environment.qemuImgAvailable ? 'OK' : 'Terbina'} / ${
+                      environment.luacAvailable ? 'OK' : 'Terbina'
+                    }`
+                  : '-'}
+              </dd>
             </div>
           </dl>
         </div>
@@ -140,14 +271,15 @@ export function ElectronView({ environment }: ElectronViewProps) {
 
           <div className="flex items-center gap-2">
             {activeKey === 'AUTO_SETUP_BUILD_EXE.bat' && (
-              <a
-                href="/api/electron/download-bat"
-                download="AUTO_SETUP_BUILD_EXE.bat"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-blue-600 rounded-md hover:bg-blue-500 transition-colors whitespace-nowrap"
+              <button
+                type="button"
+                disabled={dlState?.active}
+                onClick={() => void handleDownloadBat()}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-blue-600 rounded-md hover:bg-blue-500 transition-colors whitespace-nowrap disabled:opacity-60"
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                Muat Turun .bat
-              </a>
+                {dlState?.active ? 'Memuat Turun...' : 'Muat Turun .bat'}
+              </button>
             )}
             <button
               type="button"

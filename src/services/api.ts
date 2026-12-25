@@ -15,6 +15,137 @@ import type {
   UniversalTargetFormat,
 } from '../types/converter';
 
+export interface TransferProgress {
+  loaded: number;
+  total: number;
+  percent: number | null;
+  phase: 'uploading' | 'processing' | 'downloading';
+}
+
+function postFormWithProgress<T>(
+  url: string,
+  form: FormData,
+  onProgress?: (progress: TransferProgress) => void
+): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', url, true);
+
+    xhr.upload.onprogress = (event) => {
+      if (!onProgress) return;
+      if (event.lengthComputable && event.total > 0) {
+        onProgress({
+          loaded: event.loaded,
+          total: event.total,
+          percent: Math.min(100, Math.round((event.loaded / event.total) * 100)),
+          phase: 'uploading',
+        });
+      } else {
+        onProgress({
+          loaded: event.loaded,
+          total: 0,
+          percent: null,
+          phase: 'uploading',
+        });
+      }
+    };
+
+    xhr.upload.onload = () => {
+      onProgress?.({
+        loaded: 0,
+        total: 0,
+        percent: null,
+        phase: 'processing',
+      });
+    };
+
+    xhr.onload = () => {
+      let parsed: Record<string, unknown> = {};
+      try {
+        parsed = JSON.parse(xhr.responseText || '{}') as Record<string, unknown>;
+      } catch {
+        parsed = {};
+      }
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve(parsed as T);
+      } else {
+        const msg =
+          typeof parsed.error === 'string'
+            ? parsed.error
+            : `Permintaan gagal (${xhr.status}).`;
+        reject(new Error(msg));
+      }
+    };
+
+    xhr.onerror = () => reject(new Error('Ralat rangkaian semasa memuat naik fail.'));
+    xhr.onabort = () => reject(new Error('Muat naik fail dibatalkan.'));
+    xhr.send(form);
+  });
+}
+
+export async function downloadFileWithProgress(
+  url: string,
+  filename: string,
+  onProgress?: (progress: TransferProgress) => void
+): Promise<{ sizeBytes: number }> {
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`Muat turun gagal (${res.status}).`);
+  }
+  const totalHeader = Number(res.headers.get('content-length') || 0);
+  const total = Number.isFinite(totalHeader) && totalHeader > 0 ? totalHeader : 0;
+
+  let blob: Blob;
+  if (res.body && typeof res.body.getReader === 'function') {
+    const reader = res.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let loaded = 0;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) {
+        chunks.push(value);
+        loaded += value.byteLength;
+        onProgress?.({
+          loaded,
+          total,
+          percent: total > 0 ? Math.min(100, Math.round((loaded / total) * 100)) : null,
+          phase: 'downloading',
+        });
+      }
+    }
+    const merged = new Uint8Array(loaded);
+    let offset = 0;
+    for (const chunk of chunks) {
+      merged.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    blob = new Blob([merged], {
+      type: res.headers.get('content-type') || 'application/octet-stream',
+    });
+  } else {
+    blob = await res.blob();
+    onProgress?.({
+      loaded: blob.size,
+      total: blob.size,
+      percent: 100,
+      phase: 'downloading',
+    });
+  }
+
+  const objectUrl = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = objectUrl;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(objectUrl);
+
+  return { sizeBytes: blob.size };
+}
+
 async function readJsonOrThrow<T>(res: Response): Promise<T> {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -50,17 +181,19 @@ export async function analyzeGithubRepo(url: string): Promise<AnalyzedProject> {
   return readJsonOrThrow<AnalyzedProject>(res);
 }
 
-export async function analyzeZipFile(file: File): Promise<AnalyzedProject> {
+export async function analyzeZipFile(
+  file: File,
+  onProgress?: (progress: TransferProgress) => void
+): Promise<AnalyzedProject> {
   const form = new FormData();
   form.append('file', file);
-  const res = await fetch('/api/projects/analyze-zip', {
-    method: 'POST',
-    body: form,
-  });
-  return readJsonOrThrow<AnalyzedProject>(res);
+  return postFormWithProgress<AnalyzedProject>('/api/projects/analyze-zip', form, onProgress);
 }
 
-export async function analyzeLocalFolderFiles(files: FileList | File[]): Promise<AnalyzedProject> {
+export async function analyzeLocalFolderFiles(
+  files: FileList | File[],
+  onProgress?: (progress: TransferProgress) => void
+): Promise<AnalyzedProject> {
   const list = Array.from(files);
   const form = new FormData();
   let folderName = 'Folder Tempatan';
@@ -74,11 +207,7 @@ export async function analyzeLocalFolderFiles(files: FileList | File[]): Promise
   }
   form.append('folderName', folderName);
 
-  const res = await fetch('/api/projects/analyze-folder', {
-    method: 'POST',
-    body: form,
-  });
-  return readJsonOrThrow<AnalyzedProject>(res);
+  return postFormWithProgress<AnalyzedProject>('/api/projects/analyze-folder', form, onProgress);
 }
 
 export async function loadSampleProject(kind: 'python' | 'nodejs'): Promise<AnalyzedProject> {
@@ -239,30 +368,35 @@ export async function fetchConversionHistory(): Promise<ConversionRecord[]> {
   return readJsonOrThrow<ConversionRecord[]>(res);
 }
 
-export async function runAppConversion(params: {
-  file?: File | null;
-  targetFormat: AppTargetFormat;
-  appName?: string;
-  useSample?: boolean;
-}): Promise<ConversionRecord> {
+export async function runAppConversion(
+  params: {
+    file?: File | null;
+    targetFormat: AppTargetFormat;
+    appName?: string;
+    useSample?: boolean;
+  },
+  onProgress?: (progress: TransferProgress) => void
+): Promise<ConversionRecord> {
   const form = new FormData();
   form.append('targetFormat', params.targetFormat);
   if (params.appName) form.append('appName', params.appName);
   if (params.useSample) form.append('useSample', 'true');
   else if (params.file) form.append('file', params.file);
-  const res = await fetch('/api/converters/app', { method: 'POST', body: form });
-  return readJsonOrThrow<ConversionRecord>(res);
+  return postFormWithProgress<ConversionRecord>('/api/converters/app', form, onProgress);
 }
 
-export async function runImageConversion(params: {
-  file?: File | null;
-  targetFormat: ImageTargetFormat;
-  threshold: number;
-  invert: boolean;
-  colorMode: 'mono' | 'color';
-  maxWidthMm: number;
-  useSample?: boolean;
-}): Promise<ConversionRecord> {
+export async function runImageConversion(
+  params: {
+    file?: File | null;
+    targetFormat: ImageTargetFormat;
+    threshold: number;
+    invert: boolean;
+    colorMode: 'mono' | 'color';
+    maxWidthMm: number;
+    useSample?: boolean;
+  },
+  onProgress?: (progress: TransferProgress) => void
+): Promise<ConversionRecord> {
   const form = new FormData();
   form.append('targetFormat', params.targetFormat);
   form.append('threshold', String(params.threshold));
@@ -271,49 +405,54 @@ export async function runImageConversion(params: {
   form.append('maxWidthMm', String(params.maxWidthMm));
   if (params.useSample) form.append('useSample', 'true');
   else if (params.file) form.append('file', params.file);
-  const res = await fetch('/api/converters/image', { method: 'POST', body: form });
-  return readJsonOrThrow<ConversionRecord>(res);
+  return postFormWithProgress<ConversionRecord>('/api/converters/image', form, onProgress);
 }
 
-export async function runFileConversion(params: {
-  file?: File | null;
-  targetFormat: FileTargetFormat;
-  useSample?: boolean;
-}): Promise<ConversionRecord> {
+export async function runFileConversion(
+  params: {
+    file?: File | null;
+    targetFormat: FileTargetFormat;
+    useSample?: boolean;
+  },
+  onProgress?: (progress: TransferProgress) => void
+): Promise<ConversionRecord> {
   const form = new FormData();
   form.append('targetFormat', params.targetFormat);
   if (params.useSample) form.append('useSample', 'true');
   else if (params.file) form.append('file', params.file);
-  const res = await fetch('/api/converters/file', { method: 'POST', body: form });
-  return readJsonOrThrow<ConversionRecord>(res);
+  return postFormWithProgress<ConversionRecord>('/api/converters/file', form, onProgress);
 }
 
-export async function runDiskConversion(params: {
-  file?: File | null;
-  useSample?: boolean;
-}): Promise<ConversionRecord> {
+export async function runDiskConversion(
+  params: {
+    file?: File | null;
+    useSample?: boolean;
+  },
+  onProgress?: (progress: TransferProgress) => void
+): Promise<ConversionRecord> {
   const form = new FormData();
   if (params.useSample) form.append('useSample', 'true');
   else if (params.file) form.append('file', params.file);
-  const res = await fetch('/api/converters/disk', { method: 'POST', body: form });
-  return readJsonOrThrow<ConversionRecord>(res);
+  return postFormWithProgress<ConversionRecord>('/api/converters/disk', form, onProgress);
 }
 
-export async function runUniversalConversion(params: {
-  file?: File | null;
-  targetFormat: UniversalTargetFormat;
-  binMode?: 'raw' | 'container';
-  customName?: string;
-  useSample?: boolean;
-}): Promise<ConversionRecord> {
+export async function runUniversalConversion(
+  params: {
+    file?: File | null;
+    targetFormat: UniversalTargetFormat;
+    binMode?: 'raw' | 'container';
+    customName?: string;
+    useSample?: boolean;
+  },
+  onProgress?: (progress: TransferProgress) => void
+): Promise<ConversionRecord> {
   const form = new FormData();
   form.append('targetFormat', params.targetFormat);
   if (params.binMode) form.append('binMode', params.binMode);
   if (params.customName) form.append('customName', params.customName);
   if (params.useSample) form.append('useSample', 'true');
   else if (params.file) form.append('file', params.file);
-  const res = await fetch('/api/converters/universal', { method: 'POST', body: form });
-  return readJsonOrThrow<ConversionRecord>(res);
+  return postFormWithProgress<ConversionRecord>('/api/converters/universal', form, onProgress);
 }
 
 export async function deleteConversion(id: string): Promise<void> {

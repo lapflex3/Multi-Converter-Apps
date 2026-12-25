@@ -646,7 +646,7 @@ echo "[SELESAI] Fail output tersedia di ${input.outputDir || './dist_output'}"
 
   const bat = `@echo off
 setlocal
-echo [RepoToExe Builder] Menyemak pemasangan Python & PyInstaller...
+echo [RepoToExe Builder] Menyemak pemasangan Python dan PyInstaller...
 where python >nul 2>nul
 if errorlevel 1 (
   echo [RALAT] Python tidak dijumpai dalam PATH. Sila pasang Python 3.10+.

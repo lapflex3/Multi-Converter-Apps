@@ -35,7 +35,9 @@ import {
   runFileConversion,
   runImageConversion,
   runUniversalConversion,
+  type TransferProgress,
 } from '../services/api';
+import { ProgressBar } from './ProgressBar';
 
 type ConverterTab = 'app' | 'image' | 'file' | 'disk' | 'universal';
 
@@ -83,6 +85,13 @@ export function MultiConverterView() {
   const [history, setHistory] = useState<ConversionRecord[]>([]);
   const [latestResult, setLatestResult] = useState<ConversionRecord | null>(null);
   const [busy, setBusy] = useState(false);
+  const [conversionProgress, setConversionProgress] = useState<{
+    label: string;
+    statusText: string;
+    percent: number | null;
+    detail?: string;
+    tone: 'blue' | 'emerald' | 'red';
+  } | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // App converter state
@@ -158,24 +167,69 @@ export function MultiConverterView() {
     setHistory(list);
   }
 
+  function makeProgressHandler(label: string, sourceName: string) {
+    return (p: TransferProgress) => {
+      setConversionProgress({
+        label,
+        statusText:
+          p.phase === 'processing'
+            ? 'Menukar & membina fail output...'
+            : 'Memuat naik fail...',
+        percent: p.phase === 'processing' ? null : p.percent,
+        detail:
+          p.phase === 'uploading' && p.total > 0
+            ? `${formatBytes(p.loaded)} / ${formatBytes(p.total)}`
+            : sourceName,
+        tone: 'blue',
+      });
+    };
+  }
+
   async function handleConvertApp(useSample = false) {
     setErrorMsg(null);
     if (!useSample && !appFile) {
       setErrorMsg('Sila pilih fail .zip, .apk atau .exe terlebih dahulu.');
       return;
     }
+    const target = useSample && !availableAppTargets.includes(appTarget) ? 'tgz' : appTarget;
+    const srcLabel = useSample ? 'Sampel Aplikasi' : appFile?.name || 'Aplikasi';
     setBusy(true);
+    setConversionProgress({
+      label: `Penukar Aplikasi (.${target})`,
+      statusText: useSample ? 'Menukar sampel...' : 'Memulakan muat naik...',
+      percent: useSample ? null : 0,
+      detail: srcLabel,
+      tone: 'blue',
+    });
     try {
-      const record = await runAppConversion({
-        file: appFile,
-        targetFormat: useSample && !availableAppTargets.includes(appTarget) ? 'tgz' : appTarget,
-        appName: appName.trim() || undefined,
-        useSample,
-      });
+      const record = await runAppConversion(
+        {
+          file: appFile,
+          targetFormat: target,
+          appName: appName.trim() || undefined,
+          useSample,
+        },
+        makeProgressHandler(`Penukar Aplikasi (.${target})`, srcLabel)
+      );
       setLatestResult(record);
+      setConversionProgress({
+        label: `Penukar Aplikasi (.${target})`,
+        statusText: 'Penukaran selesai',
+        percent: 100,
+        detail: `${record.outputFilename} (${formatBytes(record.outputSizeBytes)})`,
+        tone: 'emerald',
+      });
       await refreshHistory();
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Gagal menukar aplikasi.');
+      const msg = err instanceof Error ? err.message : 'Gagal menukar aplikasi.';
+      setErrorMsg(msg);
+      setConversionProgress({
+        label: `Penukar Aplikasi (.${target})`,
+        statusText: 'Gagal',
+        percent: 100,
+        detail: msg,
+        tone: 'red',
+      });
     } finally {
       setBusy(false);
     }
@@ -187,21 +241,47 @@ export function MultiConverterView() {
       setErrorMsg('Sila pilih fail imej .jpg, .bmp, .webm atau .avif terlebih dahulu.');
       return;
     }
+    const srcLabel = useSample ? 'Sampel Imej' : imgFile?.name || 'Imej';
     setBusy(true);
+    setConversionProgress({
+      label: `Penukar Imej (.${imgTarget})`,
+      statusText: useSample ? 'Menukar sampel...' : 'Memulakan muat naik...',
+      percent: useSample ? null : 0,
+      detail: srcLabel,
+      tone: 'blue',
+    });
     try {
-      const record = await runImageConversion({
-        file: imgFile,
-        targetFormat: imgTarget,
-        threshold: imgThreshold,
-        invert: imgInvert,
-        colorMode: imgColorMode,
-        maxWidthMm: imgWidthMm,
-        useSample,
-      });
+      const record = await runImageConversion(
+        {
+          file: imgFile,
+          targetFormat: imgTarget,
+          threshold: imgThreshold,
+          invert: imgInvert,
+          colorMode: imgColorMode,
+          maxWidthMm: imgWidthMm,
+          useSample,
+        },
+        makeProgressHandler(`Penukar Imej (.${imgTarget})`, srcLabel)
+      );
       setLatestResult(record);
+      setConversionProgress({
+        label: `Penukar Imej (.${imgTarget})`,
+        statusText: 'Penukaran selesai',
+        percent: 100,
+        detail: `${record.outputFilename} (${formatBytes(record.outputSizeBytes)})`,
+        tone: 'emerald',
+      });
       await refreshHistory();
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Gagal menukar imej.');
+      const msg = err instanceof Error ? err.message : 'Gagal menukar imej.';
+      setErrorMsg(msg);
+      setConversionProgress({
+        label: `Penukar Imej (.${imgTarget})`,
+        statusText: 'Gagal',
+        percent: 100,
+        detail: msg,
+        tone: 'red',
+      });
     } finally {
       setBusy(false);
     }
@@ -213,17 +293,43 @@ export function MultiConverterView() {
       setErrorMsg('Sila pilih fail .txt, .docx, .html, .xls, .xlsx atau .xml terlebih dahulu.');
       return;
     }
+    const srcLabel = useSample ? 'Sampel Dokumen' : docFile?.name || 'Dokumen';
     setBusy(true);
+    setConversionProgress({
+      label: `Penukar Fail (.${docTarget})`,
+      statusText: useSample ? 'Menukar sampel...' : 'Memulakan muat naik...',
+      percent: useSample ? null : 0,
+      detail: srcLabel,
+      tone: 'blue',
+    });
     try {
-      const record = await runFileConversion({
-        file: docFile,
-        targetFormat: docTarget,
-        useSample,
-      });
+      const record = await runFileConversion(
+        {
+          file: docFile,
+          targetFormat: docTarget,
+          useSample,
+        },
+        makeProgressHandler(`Penukar Fail (.${docTarget})`, srcLabel)
+      );
       setLatestResult(record);
+      setConversionProgress({
+        label: `Penukar Fail (.${docTarget})`,
+        statusText: 'Penukaran selesai',
+        percent: 100,
+        detail: `${record.outputFilename} (${formatBytes(record.outputSizeBytes)})`,
+        tone: 'emerald',
+      });
       await refreshHistory();
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Gagal menukar fail dokumen.');
+      const msg = err instanceof Error ? err.message : 'Gagal menukar fail dokumen.';
+      setErrorMsg(msg);
+      setConversionProgress({
+        label: `Penukar Fail (.${docTarget})`,
+        statusText: 'Gagal',
+        percent: 100,
+        detail: msg,
+        tone: 'red',
+      });
     } finally {
       setBusy(false);
     }
@@ -235,16 +341,42 @@ export function MultiConverterView() {
       setErrorMsg('Sila pilih fail imej cakera .iso, .img atau .nrg terlebih dahulu.');
       return;
     }
+    const srcLabel = useSample ? 'Sampel Imej Cakera' : diskFile?.name || 'Imej Cakera';
     setBusy(true);
+    setConversionProgress({
+      label: 'Penukar Disk (.vhdx)',
+      statusText: useSample ? 'Membina cakera VHDX...' : 'Memulakan muat naik...',
+      percent: useSample ? null : 0,
+      detail: srcLabel,
+      tone: 'blue',
+    });
     try {
-      const record = await runDiskConversion({
-        file: diskFile,
-        useSample,
-      });
+      const record = await runDiskConversion(
+        {
+          file: diskFile,
+          useSample,
+        },
+        makeProgressHandler('Penukar Disk (.vhdx)', srcLabel)
+      );
       setLatestResult(record);
+      setConversionProgress({
+        label: 'Penukar Disk (.vhdx)',
+        statusText: 'VHDX siap dijana',
+        percent: 100,
+        detail: `${record.outputFilename} (${formatBytes(record.outputSizeBytes)})`,
+        tone: 'emerald',
+      });
       await refreshHistory();
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Gagal menukar imej cakera ke .vhdx.');
+      const msg = err instanceof Error ? err.message : 'Gagal menukar imej cakera ke .vhdx.';
+      setErrorMsg(msg);
+      setConversionProgress({
+        label: 'Penukar Disk (.vhdx)',
+        statusText: 'Gagal',
+        percent: 100,
+        detail: msg,
+        tone: 'red',
+      });
     } finally {
       setBusy(false);
     }
@@ -256,19 +388,45 @@ export function MultiConverterView() {
       setErrorMsg('Sila pilih sebarang fail sumber terlebih dahulu.');
       return;
     }
+    const srcLabel = useSample ? 'Sampel Fail' : uniFile?.name || 'Fail';
     setBusy(true);
+    setConversionProgress({
+      label: `Universal (.${uniTarget})`,
+      statusText: useSample ? 'Menukar sampel...' : 'Memulakan muat naik...',
+      percent: useSample ? null : 0,
+      detail: srcLabel,
+      tone: 'blue',
+    });
     try {
-      const record = await runUniversalConversion({
-        file: uniFile,
-        targetFormat: uniTarget,
-        binMode: uniBinMode,
-        customName: uniCustomName.trim() || undefined,
-        useSample,
-      });
+      const record = await runUniversalConversion(
+        {
+          file: uniFile,
+          targetFormat: uniTarget,
+          binMode: uniBinMode,
+          customName: uniCustomName.trim() || undefined,
+          useSample,
+        },
+        makeProgressHandler(`Universal (.${uniTarget})`, srcLabel)
+      );
       setLatestResult(record);
+      setConversionProgress({
+        label: `Universal (.${uniTarget})`,
+        statusText: 'Penukaran selesai',
+        percent: 100,
+        detail: `${record.outputFilename} (${formatBytes(record.outputSizeBytes)})`,
+        tone: 'emerald',
+      });
       await refreshHistory();
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Gagal menukar fail.');
+      const msg = err instanceof Error ? err.message : 'Gagal menukar fail.';
+      setErrorMsg(msg);
+      setConversionProgress({
+        label: `Universal (.${uniTarget})`,
+        statusText: 'Gagal',
+        percent: 100,
+        detail: msg,
+        tone: 'red',
+      });
     } finally {
       setBusy(false);
     }
@@ -926,6 +1084,16 @@ export function MultiConverterView() {
                 {busy ? 'Menukar...' : `Tukar ke .${uniTarget}`}
               </button>
             </>
+          )}
+
+          {conversionProgress && (
+            <ProgressBar
+              label={conversionProgress.label}
+              statusText={conversionProgress.statusText}
+              percent={conversionProgress.percent}
+              tone={conversionProgress.tone}
+              detail={conversionProgress.detail}
+            />
           )}
 
           {errorMsg && (

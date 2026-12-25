@@ -64,12 +64,30 @@ export async function detectEnvironment(forceRefresh = false): Promise<Environme
     return cachedEnv.data;
   }
 
-  const [pythonVerA, pythonVerB, pyinstallerVer, gitVer, pkgVer] = await Promise.all([
+  const [
+    pythonVerA,
+    pythonVerB,
+    pyinstallerVer,
+    gitVer,
+    pkgVer,
+    ffmpegVer,
+    dpkgDebVer,
+    dotnetVer,
+    wixVer,
+    qemuImgVer,
+    luacVer,
+  ] = await Promise.all([
     probeCommand('python3', ['--version']),
     probeCommand('python', ['--version']),
     probeCommand('pyinstaller', ['--version']),
     probeCommand('git', ['--version']),
     probeCommand('pkg', ['--version']),
+    probeCommand('ffmpeg', ['-version']),
+    probeCommand('dpkg-deb', ['--version']),
+    probeCommand('dotnet', ['--version']),
+    probeCommand('wix', ['--version']),
+    probeCommand('qemu-img', ['--version']),
+    probeCommand('luac', ['-v']),
   ]);
 
   const pythonVersion = pythonVerA || pythonVerB;
@@ -86,6 +104,14 @@ export async function detectEnvironment(forceRefresh = false): Promise<Environme
     gitVersion: gitVer,
     pkgAvailable: Boolean(pkgVer),
     pkgVersion: pkgVer,
+    ffmpegAvailable: Boolean(ffmpegVer),
+    ffmpegVersion: ffmpegVer,
+    dpkgDebAvailable: Boolean(dpkgDebVer),
+    dotnetAvailable: Boolean(dotnetVer),
+    dotnetVersion: dotnetVer,
+    wixAvailable: Boolean(wixVer),
+    qemuImgAvailable: Boolean(qemuImgVer),
+    luacAvailable: Boolean(luacVer),
     isElectronDesktop: false,
     defaultOutputDir: DEFAULT_OUTPUT_DIR,
     tempWorkspaceRoot: WORKSPACES_DIR,

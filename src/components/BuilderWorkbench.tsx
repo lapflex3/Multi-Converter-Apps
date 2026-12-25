@@ -25,6 +25,7 @@ import type {
 } from '../types/builder';
 import {
   buildCommandArgs,
+  formatBytes,
   normalizeOutputName,
   validateEntryPoint,
   validateGithubUrl,
@@ -39,7 +40,9 @@ import {
   loadSampleProject,
   startBuild,
   uploadIconFile,
+  type TransferProgress,
 } from '../services/api';
+import { ProgressBar } from './ProgressBar';
 
 interface BuilderWorkbenchProps {
   environment: EnvironmentInfo | null;
@@ -70,6 +73,13 @@ export function BuilderWorkbench({
   const [sourceTab, setSourceTab] = useState<SourceTab>('github');
   const [githubUrl, setGithubUrl] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [analyzeProgress, setAnalyzeProgress] = useState<{
+    label: string;
+    statusText: string;
+    percent: number | null;
+    detail?: string;
+    tone: 'blue' | 'emerald' | 'red';
+  } | null>(null);
   const [sourceError, setSourceError] = useState<string | null>(null);
   const [project, setProject] = useState<AnalyzedProject | null>(null);
 
@@ -139,11 +149,33 @@ export function BuilderWorkbench({
     }
     setIsAnalyzing(true);
     setSourceError(null);
+    setAnalyzeProgress({
+      label: 'Repositori GitHub',
+      statusText: 'Memuat turun & mengklon...',
+      percent: null,
+      detail: githubUrl.trim(),
+      tone: 'blue',
+    });
     try {
       const data = await analyzeGithubRepo(githubUrl);
       applyAnalyzedProject(data);
+      setAnalyzeProgress({
+        label: 'Repositori GitHub',
+        statusText: 'Analisis selesai',
+        percent: 100,
+        detail: `${data.projectName} · ${data.fileCount} fail`,
+        tone: 'emerald',
+      });
     } catch (err) {
-      setSourceError(err instanceof Error ? err.message : 'Gagal menganalisis repositori GitHub.');
+      const msg = err instanceof Error ? err.message : 'Gagal menganalisis repositori GitHub.';
+      setSourceError(msg);
+      setAnalyzeProgress({
+        label: 'Repositori GitHub',
+        statusText: 'Gagal',
+        percent: 100,
+        detail: msg,
+        tone: 'red',
+      });
     } finally {
       setIsAnalyzing(false);
     }
@@ -157,11 +189,44 @@ export function BuilderWorkbench({
     }
     setIsAnalyzing(true);
     setSourceError(null);
+    setAnalyzeProgress({
+      label: 'Muat Naik Fail ZIP',
+      statusText: 'Memulakan muat naik...',
+      percent: 0,
+      detail: `${file.name} (${formatBytes(file.size)})`,
+      tone: 'blue',
+    });
     try {
-      const data = await analyzeZipFile(file);
+      const data = await analyzeZipFile(file, (p: TransferProgress) => {
+        setAnalyzeProgress({
+          label: 'Muat Naik Fail ZIP',
+          statusText: p.phase === 'processing' ? 'Mengekstrak & mengesan projek...' : 'Memuat naik...',
+          percent: p.phase === 'processing' ? null : p.percent,
+          detail:
+            p.phase === 'uploading' && p.total > 0
+              ? `${formatBytes(p.loaded)} / ${formatBytes(p.total)}`
+              : file.name,
+          tone: 'blue',
+        });
+      });
       applyAnalyzedProject(data);
+      setAnalyzeProgress({
+        label: 'Fail ZIP',
+        statusText: 'Selesai diekstrak',
+        percent: 100,
+        detail: `${data.projectName} · ${data.fileCount} fail`,
+        tone: 'emerald',
+      });
     } catch (err) {
-      setSourceError(err instanceof Error ? err.message : 'Fail ZIP rosak atau gagal diekstrak.');
+      const msg = err instanceof Error ? err.message : 'Fail ZIP rosak atau gagal diekstrak.';
+      setSourceError(msg);
+      setAnalyzeProgress({
+        label: 'Fail ZIP',
+        statusText: 'Gagal',
+        percent: 100,
+        detail: msg,
+        tone: 'red',
+      });
     } finally {
       setIsAnalyzing(false);
       if (zipInputRef.current) zipInputRef.current.value = '';
@@ -172,11 +237,44 @@ export function BuilderWorkbench({
     if (!files || files.length === 0) return;
     setIsAnalyzing(true);
     setSourceError(null);
+    setAnalyzeProgress({
+      label: 'Folder Tempatan',
+      statusText: 'Memuat naik fail...',
+      percent: 0,
+      detail: `${files.length} fail dipilih`,
+      tone: 'blue',
+    });
     try {
-      const data = await analyzeLocalFolderFiles(files);
+      const data = await analyzeLocalFolderFiles(files, (p: TransferProgress) => {
+        setAnalyzeProgress({
+          label: 'Folder Tempatan',
+          statusText: p.phase === 'processing' ? 'Mengimbas struktur projek...' : 'Memuat naik...',
+          percent: p.phase === 'processing' ? null : p.percent,
+          detail:
+            p.phase === 'uploading' && p.total > 0
+              ? `${formatBytes(p.loaded)} / ${formatBytes(p.total)}`
+              : `${files.length} fail`,
+          tone: 'blue',
+        });
+      });
       applyAnalyzedProject(data);
+      setAnalyzeProgress({
+        label: 'Folder Tempatan',
+        statusText: 'Analisis selesai',
+        percent: 100,
+        detail: `${data.projectName} · ${data.fileCount} fail`,
+        tone: 'emerald',
+      });
     } catch (err) {
-      setSourceError(err instanceof Error ? err.message : 'Gagal membaca folder tempatan.');
+      const msg = err instanceof Error ? err.message : 'Gagal membaca folder tempatan.';
+      setSourceError(msg);
+      setAnalyzeProgress({
+        label: 'Folder Tempatan',
+        statusText: 'Gagal',
+        percent: 100,
+        detail: msg,
+        tone: 'red',
+      });
     } finally {
       setIsAnalyzing(false);
       if (folderInputRef.current) folderInputRef.current.value = '';
@@ -197,11 +295,32 @@ export function BuilderWorkbench({
   async function handleSample(kind: 'python' | 'nodejs') {
     setIsAnalyzing(true);
     setSourceError(null);
+    setAnalyzeProgress({
+      label: kind === 'python' ? 'Contoh Python' : 'Contoh Node.js',
+      statusText: 'Menyediakan ruang kerja...',
+      percent: null,
+      tone: 'blue',
+    });
     try {
       const data = await loadSampleProject(kind);
       applyAnalyzedProject(data);
+      setAnalyzeProgress({
+        label: kind === 'python' ? 'Contoh Python' : 'Contoh Node.js',
+        statusText: 'Sedia untuk dibina',
+        percent: 100,
+        detail: `${data.projectName} · ${data.fileCount} fail`,
+        tone: 'emerald',
+      });
     } catch (err) {
-      setSourceError(err instanceof Error ? err.message : 'Gagal memuat projek contoh.');
+      const msg = err instanceof Error ? err.message : 'Gagal memuat projek contoh.';
+      setSourceError(msg);
+      setAnalyzeProgress({
+        label: 'Projek Contoh',
+        statusText: 'Gagal',
+        percent: 100,
+        detail: msg,
+        tone: 'red',
+      });
     } finally {
       setIsAnalyzing(false);
     }
@@ -366,6 +485,30 @@ export function BuilderWorkbench({
   }
 
   const bundleArtifact = activeBuild?.artifacts.find((a) => a.kind === 'archive');
+
+  const buildProgress = useMemo(() => {
+    if (buildStatus === 'idle') return null;
+    if (buildStatus === 'completed') {
+      return { percent: 100, statusText: 'Binaan selesai', tone: 'emerald' as const };
+    }
+    if (buildStatus === 'artifact_ready') {
+      return { percent: 100, statusText: 'Pakej skrip & spec sedia', tone: 'amber' as const };
+    }
+    if (buildStatus === 'failed') {
+      return { percent: 100, statusText: 'Proses gagal', tone: 'red' as const };
+    }
+    if (buildStatus === 'cancelled') {
+      return { percent: 100, statusText: 'Dihentikan pengguna', tone: 'red' as const };
+    }
+    const lastLine = logs[logs.length - 1] || '';
+    const pct = Math.min(92, 12 + logs.length * 8);
+    return {
+      percent: logs.length === 0 ? null : pct,
+      statusText: lastLine ? 'Menjalankan pembinaan...' : 'Memulakan proses...',
+      tone: 'blue' as const,
+      detail: lastLine || undefined,
+    };
+  }, [buildStatus, logs]);
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
@@ -533,6 +676,16 @@ export function BuilderWorkbench({
                 </span>
               </button>
             </div>
+          )}
+
+          {analyzeProgress && (
+            <ProgressBar
+              label={analyzeProgress.label}
+              statusText={analyzeProgress.statusText}
+              percent={analyzeProgress.percent}
+              tone={analyzeProgress.tone}
+              detail={analyzeProgress.detail}
+            />
           )}
 
           {sourceError && (
@@ -894,6 +1047,19 @@ export function BuilderWorkbench({
               </button>
             </div>
           </div>
+
+          {buildProgress && (
+            <div className="px-4 py-2.5 border-b border-slate-800 bg-[#0B1120]">
+              <ProgressBar
+                compact
+                label="Status Pembinaan"
+                statusText={buildProgress.statusText}
+                percent={buildProgress.percent}
+                tone={buildProgress.tone}
+                detail={buildProgress.detail}
+              />
+            </div>
+          )}
 
           <div
             ref={logContainerRef}

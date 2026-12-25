@@ -54,3 +54,17 @@
 .log-scrollbar::-webkit-scrollbar-thumb:hover {
   background: #475569;
 }
+
+@keyframes r2e-indeterminate {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(310%);
+  }
+}
+
+.r2e-indeterminate {
+  animation: r2e-indeterminate 1.4s ease-in-out infinite;
+}
+

@@ -1,0 +1,1 @@
+# Tiada dependensi luaran diperlukan untuk Tkinter asas.

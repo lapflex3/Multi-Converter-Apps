@@ -93,6 +93,14 @@ export interface EnvironmentInfo {
   isElectronDesktop: boolean;
   defaultOutputDir: string;
   tempWorkspaceRoot: string;
+  ffmpegAvailable?: boolean;
+  ffmpegVersion?: string | null;
+  dpkgDebAvailable?: boolean;
+  dotnetAvailable?: boolean;
+  dotnetVersion?: string | null;
+  wixAvailable?: boolean;
+  qemuImgAvailable?: boolean;
+  luacAvailable?: boolean;
 }
 
 export interface AppSettings {
