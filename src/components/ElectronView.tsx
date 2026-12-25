@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, Copy, Monitor } from 'lucide-react';
+import { Check, Copy, Download, Monitor } from 'lucide-react';
 import type { EnvironmentInfo } from '../types/builder';
 import { fetchElectronFiles } from '../services/api';
 
@@ -8,6 +8,7 @@ interface ElectronViewProps {
 }
 
 const FILE_TABS = [
+  { key: 'AUTO_SETUP_BUILD_EXE.bat', label: 'AUTO_SETUP_BUILD_EXE.bat' },
   { key: 'README.md', label: 'README.md' },
   { key: 'electron/main.cjs', label: 'electron/main.cjs' },
   { key: 'electron/preload.cjs', label: 'electron/preload.cjs' },
@@ -16,7 +17,7 @@ const FILE_TABS = [
 
 export function ElectronView({ environment }: ElectronViewProps) {
   const [files, setFiles] = useState<Record<string, string>>({});
-  const [activeKey, setActiveKey] = useState('README.md');
+  const [activeKey, setActiveKey] = useState('AUTO_SETUP_BUILD_EXE.bat');
   const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -61,17 +62,29 @@ export function ElectronView({ environment }: ElectronViewProps) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-800">
             <div className="space-y-1.5">
-              <h3 className="text-xs font-semibold text-slate-200">1. Pasang Electron</h3>
-              <pre className="p-2.5 bg-[#0F172A] border border-slate-800 rounded font-mono text-xs text-slate-200 overflow-x-auto">
-                npm install -D electron electron-builder
-              </pre>
+              <h3 className="text-xs font-semibold text-slate-200">
+                1-Click Auto Setup, Install &amp; Build (Windows)
+              </h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Muat turun dan dwi-klik fail <span className="font-mono text-slate-200">.bat</span>{' '}
+                di folder akar projek untuk memasang Node/PyInstaller/Electron dan membina fail{' '}
+                <span className="font-mono text-slate-200">.exe</span> secara automatik.
+              </p>
+              <a
+                href="/api/electron/download-bat"
+                download="AUTO_SETUP_BUILD_EXE.bat"
+                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 rounded-md hover:bg-blue-500 transition-colors mt-1"
+              >
+                <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                Muat Turun AUTO_SETUP_BUILD_EXE.bat
+              </a>
             </div>
             <div className="space-y-1.5">
               <h3 className="text-xs font-semibold text-slate-200">
-                2. Bina Pemasang Windows (.exe)
+                Arahan Manual (Terminal)
               </h3>
               <pre className="p-2.5 bg-[#0F172A] border border-slate-800 rounded font-mono text-xs text-slate-200 overflow-x-auto">
-                npm run electron:build
+                npm install -D electron electron-builder{'\n'}npm run electron:build
               </pre>
             </div>
           </div>
@@ -125,24 +138,36 @@ export function ElectronView({ environment }: ElectronViewProps) {
             ))}
           </div>
 
-          <button
-            type="button"
-            onClick={handleCopy}
-            disabled={!currentContent}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-200 bg-slate-800 border border-slate-700 rounded-md hover:bg-slate-700 transition-colors whitespace-nowrap disabled:opacity-40"
-          >
-            {copied ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
-                Disalin
-              </>
-            ) : (
-              <>
-                <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                Salin Kandungan
-              </>
+          <div className="flex items-center gap-2">
+            {activeKey === 'AUTO_SETUP_BUILD_EXE.bat' && (
+              <a
+                href="/api/electron/download-bat"
+                download="AUTO_SETUP_BUILD_EXE.bat"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-blue-600 rounded-md hover:bg-blue-500 transition-colors whitespace-nowrap"
+              >
+                <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                Muat Turun .bat
+              </a>
             )}
-          </button>
+            <button
+              type="button"
+              onClick={handleCopy}
+              disabled={!currentContent}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-200 bg-slate-800 border border-slate-700 rounded-md hover:bg-slate-700 transition-colors whitespace-nowrap disabled:opacity-40"
+            >
+              {copied ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                  Disalin
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                  Salin Kandungan
+                </>
+              )}
+            </button>
+          </div>
         </div>
 
         <pre className="p-5 text-xs leading-relaxed font-mono bg-[#060A13] text-slate-300 overflow-auto max-h-[480px] log-scrollbar whitespace-pre">

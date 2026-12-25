@@ -523,7 +523,13 @@ app.delete('/api/converters/:id', (req: Request, res: Response) => {
 
 // --- Electron & Documentation Preview ---
 app.get('/api/electron/files', (_req: Request, res: Response) => {
-  const candidates = ['README.md', 'electron/main.cjs', 'electron/preload.cjs', 'electron-builder.yml'];
+  const candidates = [
+    'AUTO_SETUP_BUILD_EXE.bat',
+    'README.md',
+    'electron/main.cjs',
+    'electron/preload.cjs',
+    'electron-builder.yml',
+  ];
   const result: Record<string, string> = {};
   for (const rel of candidates) {
     const full = resolveConfinedPath(process.cwd(), rel);
@@ -532,6 +538,18 @@ app.get('/api/electron/files', (_req: Request, res: Response) => {
     }
   }
   res.json(result);
+});
+
+app.get('/api/electron/download-bat', (_req: Request, res: Response) => {
+  const full = resolveConfinedPath(process.cwd(), 'AUTO_SETUP_BUILD_EXE.bat');
+  if (!fs.existsSync(full) || !fs.statSync(full).isFile()) {
+    res.status(404).json({ error: 'Fail AUTO_SETUP_BUILD_EXE.bat tidak dijumpai.' });
+    return;
+  }
+  const content = fs.readFileSync(full, 'utf8').replace(/\r?\n/g, '\r\n');
+  res.setHeader('Content-Type', 'application/x-bat; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="AUTO_SETUP_BUILD_EXE.bat"');
+  res.send(content);
 });
 
 // --- Admin Authentication & Panel Routes ---

@@ -38,6 +38,15 @@ npm run dev
 ```
 Buka pelayar di `http://localhost:3000`.
 
+## 1-Click Auto Setup, Install & Build EXE (Windows)
+
+Dwi-klik fail **`AUTO_SETUP_BUILD_EXE.bat`** di folder akar projek (atau muat turun dari tab **Electron Desktop** dalam aplikasi). Skrip ini akan secara automatik:
+1. Menyemak pemasangan **Node.js & npm** (memasang Node.js LTS melalui `winget` jika belum tersedia).
+2. Menyediakan fail `.env` daripada `.env.example` (jika belum wujud).
+3. Memasang/mengemas kini **PyInstaller** (jika Python dipasang).
+4. Menjalankan `npm install` serta memasang **Electron** & **`electron-builder`** jika belum ada.
+5. Menjalankan `npm run electron:build` dan membuka folder output `./release` yang mengandungi pemasang **NSIS** dan fail **Portable `.exe`**.
+
 ## Menjalankan & Membina Aplikasi Desktop Electron
 
 Pasang Electron dan `electron-builder` sebagai dependensi pembangunan:
